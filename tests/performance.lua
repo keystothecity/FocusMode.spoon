@@ -10,7 +10,7 @@ local screen = {
 local screens = { screen }
 local fakeHS = {
     logger = { new = function() return {} end },
-    spoons = { bindHotkeysToSpec = function() end },
+    hotkey = { bindSpec = function() return { delete = function() end } end },
     screen = { allScreens = function() screenReads = screenReads + 1; return screens end },
     timer = {
         absoluteTime = function() clockReads = clockReads + 1; return clock end,

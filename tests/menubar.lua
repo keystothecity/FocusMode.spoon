@@ -18,7 +18,7 @@ local fakeHS = {
         return pending
     end },
     logger = { new = function() return { i = function() end } end },
-    spoons = { bindHotkeysToSpec = function() end },
+    hotkey = { bindSpec = function() return { delete = function() end } end },
     canvas = { windowLevels = { popUpMenu = 101 }, new = function(frame)
         local canvas = { elements = {}, rect = frame }
         function canvas:insertElement(element) table.insert(self.elements, element) end
@@ -41,6 +41,8 @@ local fakeHS = {
         function menu:setIcon(icon, template) self.icon = icon; assert(template) end
         function menu:setClickCallback(callback) self.click = callback end
         function menu:frame() return { x = 100, y = 0, w = 20, h = 24 } end
+        function menu:setMenu(items) self.items = items end
+        function menu:popupMenu(point) self.popup = point end
         function menu:delete() self.deleted = true end
         table.insert(menus, menu)
         return menu
@@ -69,6 +71,14 @@ assert(tap.callback(event(types.rightMouseDown, 110, 10)))
 assert(tap.callback(event(types.rightMouseUp, 110, 10)))
 assert(not obj._settingsPanel)
 pending.callback()
+local function menuAction(title)
+    for _, item in ipairs(obj._settingsMenu.items) do
+        if item.title:find(title, 1, true) == 1 then item.fn(); return end
+    end
+    error('missing menu item: ' .. title)
+end
+assert(obj._settingsMenu.popup.x == 100 and obj._settingsMenu.popup.y == 24)
+menuAction('Adjust Dimmer')
 local panel = obj._settingsPanel
 assert(panel.shown and panel.rect.x == 100 and panel.rect.y == 28 and panel.windowLevel == 101)
 local function click(action)
@@ -78,7 +88,7 @@ end
 local function element(id)
     for _, e in ipairs(panel.elements) do if e.id == id then return e end end
 end
-click('power')
+lamp.click({})
 assert(obj._running and obj._settingsPanel == panel and not panel.deleted)
 local beforeRedraws = redraws
 click('plus_label'); click('plus'); click('plus')
@@ -90,11 +100,11 @@ assert(obj.dimAlpha == 0.95)
 for _ = 1, 30 do click('minus') end
 assert(obj.dimAlpha == 0 and not element('fill'))
 local mouse = obj.mouseDim
-click('mouse'); assert(obj.mouseDim ~= mouse and obj._settingsPanel == panel)
-click('window'); assert(obj.perWindowFocus and obj._settingsPanel == panel)
+menuAction('Toggle Mouse Dimmer'); assert(obj.mouseDim ~= mouse and obj._settingsPanel == panel)
+menuAction('Toggle Per-Window Focus'); assert(obj.perWindowFocus and obj._settingsPanel == panel)
 obj:_setSuspended(true)
-click('plus'); assert(obj.dimAlpha == 0.05 and element('heading').text == 'FocusMode · Paused')
-click('power'); assert(not obj._running and not obj._suspended and obj._settingsPanel == panel)
+click('plus'); assert(obj.dimAlpha == 0.05 and element('heading').text == 'Adjust Dimmer')
+lamp.click({}); assert(not obj._running and not obj._suspended and obj._settingsPanel == panel)
 local dismiss = obj._settingsDismissTap
 assert(not dismiss.callback(event(types.leftMouseDown, panel.rect.x + 10, panel.rect.y + 10)))
 assert(obj._settingsPanel == panel)
@@ -102,6 +112,7 @@ assert(not dismiss.callback(event(types.keyDown, 0, 0, 0)))
 assert(dismiss.callback(event(types.keyDown, 0, 0, 53)))
 assert(panel.deleted and dismiss.stopped and not obj._settingsPanel)
 lamp.click({ ctrl = true })
+menuAction('Adjust Dimmer')
 panel = obj._settingsPanel
 assert(not obj._running)
 dismiss = obj._settingsDismissTap
@@ -113,11 +124,12 @@ assert(obj:_menubarFrame().y == -341)
 assert(tap.callback(event(types.rightMouseDown, -425, -325)))
 assert(tap.callback(event(types.rightMouseUp, -425, -325)))
 pending.callback()
+menuAction('Adjust Dimmer')
 panel = obj._settingsPanel
 assert(panel.rect.x == -441 and panel.rect.y == -304)
 -- Right edge clamping on the primary display.
 lamp._frame = function() return { x = 1490, y = 958, w = 20, h = 24 } end
-obj:_showSettingsMenu()
+obj:_showDimmerPanel()
 assert(panel.deleted)
 panel = obj._settingsPanel
 assert(panel.rect.x + panel.rect.w <= 1512)

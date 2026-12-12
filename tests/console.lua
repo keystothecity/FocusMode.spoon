@@ -4,7 +4,7 @@
 local clock, printed = 0, {}
 local fakeHS = {
     logger = { new = function() return {} end },
-    spoons = { bindHotkeysToSpec = function() end },
+    hotkey = { bindSpec = function() return { delete = function() end } end },
     timer = { absoluteTime = function() clock = clock + 1000000; return clock end },
     inspect = function(t) return t.sample and "sample calls: " .. t.sample.calls or "{}" end,
 }

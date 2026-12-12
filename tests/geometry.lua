@@ -3,7 +3,7 @@ local timers, watchers = {}, {}
 local events = { windowMoved = "moved", windowResized = "resized", elementDestroyed = "destroyed" }
 local fakeHS = {
     logger = { new = function() return { w = function() end } end },
-    spoons = { bindHotkeysToSpec = function() end },
+    hotkey = { bindSpec = function() return { delete = function() end } end },
     uielement = { watcher = events },
     timer = { absoluteTime = function() return 1000000000 end, doAfter = function(delay, callback)
         local timer = { delay = delay, callback = callback }

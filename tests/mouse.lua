@@ -21,7 +21,7 @@ local list = {
 }
 local fakeHS = {
     logger = { new = function() return {} end },
-    spoons = { bindHotkeysToSpec = function() end },
+    hotkey = { bindSpec = function() return { delete = function() end } end },
     mouse = { absolutePosition = function() return point end },
     window = { list = function() scans = scans + 1; return list end,
         orderedWindows = function() error("must not enumerate all applications") end },
